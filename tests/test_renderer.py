@@ -114,8 +114,8 @@ def test_ai_buildcamp_certificate_is_resolvable_and_uses_buildcamp_copy():
 
     assert spec.template == "ai-buildcamp-certificate"
     assert spec.viewport == (1536, 1024)
-    assert "AI Engineering Buildcamp" in html
-    assert "From RAG to Agents" in html
+    assert '<div class="workshop">AI Engineering Buildcamp</div>' in html
+    assert "From RAG to Agents" not in html
     assert "Lead instructor" in html
     assert "assets/alexey-signature-white.svg" in html
 
