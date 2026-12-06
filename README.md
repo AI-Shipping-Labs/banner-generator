@@ -256,3 +256,22 @@ stack managed from this repo.
 - Add optional upload commands for S3 or GitHub.
 - Package the renderer for Lambda once the CLI workflow settles.
 - Add certificate-oriented templates and batch input helpers.
+
+## Inline HTML documents
+
+A caller that lays out its own page (for example the DataTalks.Club website,
+which renders its survey "your tree" card with the site's design system
+included) can send the finished document instead of naming a bundled
+template:
+
+```json
+{"html": "<!doctype html>...", "format": "png", "width": 600, "height": 315,
+ "image": {"device_scale_factor": 2}}
+{"html": "<!doctype html>...", "format": "pdf", "width": 842, "height": 595,
+ "pdf": {"page_format": "A4", "landscape": true, "scale": 1.333}}
+```
+
+The document is rendered by the HTML renderer's secure path: JavaScript is
+off and every request other than `data:` is blocked, so fonts and drawings
+must be inline. `image.device_scale_factor` (1-3) multiplies the PNG size;
+`pdf.scale` (0.1-2) and `pdf.landscape` pass through to Chromium.

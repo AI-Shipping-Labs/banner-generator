@@ -80,6 +80,16 @@ class RenderJob:
                 raise ValueError("pdf.width and pdf.height must be supplied together")
             if page_format and has_dimensions:
                 raise ValueError("use pdf.page_format or explicit dimensions, not both")
+            scale = float(self.pdf.get("scale", 1))
+            if not 0.1 <= scale <= 2:
+                raise ValueError("pdf.scale must be between 0.1 and 2")
+        device_scale = float(self.image.get("device_scale_factor", 1))
+        if not 1 <= device_scale <= 3:
+            raise ValueError("image.device_scale_factor must be between 1 and 3")
+        if int(self.viewport["width"]) * device_scale > 4096 or (
+            int(self.viewport["height"]) * device_scale > 4096
+        ):
+            raise ValueError("viewport times image.device_scale_factor must stay within 4096")
 
 
 def render_document(html: str, job: RenderJob, output: Path) -> Path:
@@ -99,7 +109,13 @@ def render_document(html: str, job: RenderJob, output: Path) -> Path:
                 "--single-process",
             ]
         )
-        context = browser.new_context(java_script_enabled=False, viewport=viewport)
+        context = browser.new_context(
+            java_script_enabled=False,
+            viewport=viewport,
+            # A 2x factor turns a 600 x 315 CSS layout into a 1200 x 630 PNG,
+            # so a page laid out at its website size keeps its proportions.
+            device_scale_factor=float(job.image.get("device_scale_factor", 1)),
+        )
         page = context.new_page()
         # Self-contained data URLs are allowed; network and file URLs are not.
         page.route(
@@ -123,6 +139,10 @@ def render_document(html: str, job: RenderJob, output: Path) -> Path:
                     "margin", {"top": "0", "right": "0", "bottom": "0", "left": "0"}
                 ),
             }
+            if "scale" in job.pdf:
+                options["scale"] = float(job.pdf["scale"])
+            if job.pdf.get("landscape"):
+                options["landscape"] = True
             if job.pdf.get("page_format"):
                 options["format"] = job.pdf["page_format"]
             elif "width" in job.pdf:

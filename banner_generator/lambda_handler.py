@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from banner_generator.html_renderer import RenderJob, S3Object, render_document
 from banner_generator.renderer import DEFAULT_SIZE, RenderSpec, output_format, render
 
 _TEMPLATE_CACHE_SIGNATURE: str | None = None
@@ -159,11 +160,61 @@ def _template_dir_from_s3() -> Path | None:
     return _TEMPLATE_CACHE_DIR
 
 
+MAX_INLINE_HTML_BYTES = 3 * 1024 * 1024
+
+
+def render_inline_html(payload: dict[str, Any], output_dir: Path | None = None) -> tuple[Path, str]:
+    """Render a caller's own self-contained HTML document (``{"html": ...}``).
+
+    For a page the caller already lays out with its own stylesheet (the website
+    renders a card with its design system included), instead of a bundled
+    template. The document goes through the HTML renderer's secure defaults:
+    JavaScript off and every non-``data:`` request blocked, so fonts and
+    drawings must be inline.
+    """
+    html = payload.get("html")
+    if not isinstance(html, str) or not html.strip():
+        raise ValueError("html must be a non-empty string")
+    if len(html.encode("utf-8")) > MAX_INLINE_HTML_BYTES:
+        raise ValueError("html is too large")
+    placeholder = S3Object(bucket="inline", key="inline")
+    job = RenderJob(
+        job_id="inline",
+        input=placeholder,
+        output=placeholder,
+        format=str(payload.get("format", "png")).lower(),
+        viewport={
+            "width": int(payload.get("width", 1200)),
+            "height": int(payload.get("height", 630)),
+        },
+        image=dict(payload.get("image", {})),
+        pdf=dict(payload.get("pdf", {})),
+    )
+    if job.format not in {"png", "jpeg", "pdf"}:
+        raise ValueError(f"Unsupported output format: {job.format}")
+    job.validate()
+    suffix = "jpg" if job.format == "jpeg" else job.format
+    output = (output_dir or Path(tempfile.mkdtemp())) / f"inline.{suffix}"
+    render_document(html, job, output)
+    return output, job.format
+
+
 def handler(event: dict[str, Any], context: object | None = None) -> dict[str, Any]:
     if not _is_authorized(event):
         return _response(401, {"ok": False, "error": "unauthorized"})
 
     payload = _event_payload(event)
+    if "html" in payload:
+        try:
+            output, format_name = render_inline_html(payload)
+        except ValueError as error:
+            return _response(400, {"ok": False, "error": str(error)})
+        return {
+            "statusCode": 200,
+            "isBase64Encoded": True,
+            "headers": {"Content-Type": _content_type(output, format_name)},
+            "body": base64.b64encode(output.read_bytes()).decode("ascii"),
+        }
     spec = spec_from_event(payload)
     template_dir = _template_dir_from_s3()
     output = render(spec, template_dir=template_dir) if template_dir else render(spec)

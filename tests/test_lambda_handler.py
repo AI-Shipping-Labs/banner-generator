@@ -147,3 +147,56 @@ def test_handler_uploads_to_s3_when_target_is_present(monkeypatch, tmp_path: Pat
         "content_type": "application/pdf",
         "s3": upload_target,
     }
+
+
+def test_inline_html_is_rendered_with_the_secure_renderer(monkeypatch, tmp_path: Path):
+    seen = {}
+
+    def fake_render_document(html, job, output):
+        seen.update(html=html, job=job)
+        output.write_bytes(b"%PDF-fake")
+        return output
+
+    monkeypatch.setattr(lambda_handler, "render_document", fake_render_document)
+    response = lambda_handler.handler(
+        {
+            "html": "<html><body>tree</body></html>",
+            "format": "pdf",
+            "width": 842,
+            "height": 595,
+            "pdf": {"page_format": "A4", "landscape": True, "scale": 1.33},
+        }
+    )
+
+    assert response["statusCode"] == 200
+    assert response["headers"]["Content-Type"] == "application/pdf"
+    assert seen["html"] == "<html><body>tree</body></html>"
+    assert seen["job"].pdf["landscape"] is True
+    assert seen["job"].viewport == {"width": 842, "height": 595}
+
+
+def test_inline_html_rejects_unbounded_scale(monkeypatch):
+    monkeypatch.setattr(lambda_handler, "render_document", lambda *a: None)
+    response = lambda_handler.handler(
+        {"html": "<p>x</p>", "format": "png", "width": 2000, "height": 1000,
+         "image": {"device_scale_factor": 3}}
+    )
+    assert response["statusCode"] == 400
+    assert "4096" in response["body"]
+
+
+def test_inline_html_renders_a_real_png_at_device_scale(tmp_path: Path):
+    output, format_name = lambda_handler.render_inline_html(
+        {
+            "html": "<html><body style='margin:0;background:#fdfaf3'>tree</body></html>",
+            "format": "png",
+            "width": 300,
+            "height": 150,
+            "image": {"device_scale_factor": 2},
+        },
+        output_dir=tmp_path,
+    )
+    data = output.read_bytes()
+    assert format_name == "png"
+    assert data.startswith(b"\x89PNG")
+    assert int.from_bytes(data[16:20], "big") == 600
