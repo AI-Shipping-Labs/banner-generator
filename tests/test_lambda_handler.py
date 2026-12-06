@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from banner_generator import lambda_handler
 
 
@@ -185,7 +187,19 @@ def test_inline_html_rejects_unbounded_scale(monkeypatch):
     assert "4096" in response["body"]
 
 
+def _require_chromium():
+    sync_api = pytest.importorskip("playwright.sync_api")
+    manager = sync_api.sync_playwright().start()
+    try:
+        manager.chromium.launch().close()
+    except Exception as exc:  # Chromium is not installed in every environment (e.g. CI)
+        pytest.skip(f"Chromium unavailable: {exc}")
+    finally:
+        manager.stop()
+
+
 def test_inline_html_renders_a_real_png_at_device_scale(tmp_path: Path):
+    _require_chromium()
     output, format_name = lambda_handler.render_inline_html(
         {
             "html": "<html><body style='margin:0;background:#fdfaf3'>tree</body></html>",
