@@ -147,7 +147,9 @@ def test_the_drawing_is_scaled_as_a_whole_to_the_canvas(width, height, shape, tm
 
 @pytest.mark.parametrize(("width", "height"), [(1000, 1000), (1400, 1400), (1280, 720)])
 def test_the_rendered_png_has_exactly_the_requested_dimensions(width, height, tmp_path):
-    pytest.importorskip("playwright.sync_api")
+    manager, browser = _browser()  # skips where Chromium is not installed (e.g. CI)
+    browser.close()
+    manager.stop()
     output = tmp_path / "episode.png"
     render(RenderSpec(template="dtc-podcast-episode", output=output, format="png", width=width, height=height,
                       data={"title": "Short title", "speakers": [GUEST], "series": "DataTalks.Club · S2 E1"}))
