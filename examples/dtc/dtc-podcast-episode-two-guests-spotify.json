@@ -1,0 +1,19 @@
+{
+  "template": "dtc-podcast-episode",
+  "format": "png",
+  "width": 1400,
+  "height": 1400,
+  "output": "output/dtc/podcast-episode-two-guests-spotify.png",
+  "title": "Running Durable Agents in Production",
+  "speakers": [
+    {
+      "name": "Nicholas Lotz",
+      "image_url": "../../../examples/dtc/assets/nicholaslotz.jpg"
+    },
+    {
+      "name": "Paul Iusztin",
+      "image_url": "../../../examples/dtc/assets/pauliusztin.jpg"
+    }
+  ],
+  "series": "DataTalks.Club · S25 E9"
+}

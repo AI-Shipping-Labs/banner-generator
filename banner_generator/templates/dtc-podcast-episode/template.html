@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=${width}, initial-scale=1">
+  <title>${title}</title>
+  <link rel="stylesheet" href="style.css">
+  <style>:root { --width: ${width}px; --height: ${height}px; }</style>
+</head>
+<!-- Cover of a published DataTalks.Club podcast episode, in the design system of the
+     dtc-event-speaker event picture (Quicksand type, ink outlines, offset shadows,
+     the podcast palette). An episode is listened to on any day, so this template
+     has no date and no time slot: episode.js draws the guest portraits, the PODCAST
+     pill, the names, the season and episode line and the title. The drawing is
+     scaled as a whole to the canvas, so one template serves the 1000x1000 card, the
+     1400x1400 podcast-platform cover and the 1280x720 / 1200x630 landscapes. -->
+<body data-title="${title}" data-headline="${headline}" data-speakers="${speakers}"
+      data-series="${series}">
+  <div class="stage" aria-hidden="true"></div>
+  <script src="episode.js"></script>
+</body>
+</html>

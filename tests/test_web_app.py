@@ -58,7 +58,7 @@ def test_example_catalog_only_includes_render_specs():
 
     dtc_cards = [example for example in examples if example["path"].startswith("examples/dtc/")]
     assert len(dtc_cards) == len(list(Path("examples/dtc").glob("*.json")))
-    assert {card["template"] for card in dtc_cards} == {"dtc-social", "dtc-event-speaker", "dtc-article"}
+    assert {card["template"] for card in dtc_cards} == {"dtc-social", "dtc-event-speaker", "dtc-article", "dtc-podcast-episode"}
 
 
 def test_build_render_spec_accepts_custom_viewport(tmp_path: Path):

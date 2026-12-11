@@ -1,0 +1,15 @@
+{
+  "template": "dtc-podcast-episode",
+  "format": "png",
+  "width": 1400,
+  "height": 1400,
+  "output": "output/dtc/podcast-episode-spotify.png",
+  "title": "Building AI Evaluations You Can Actually Trust",
+  "speakers": [
+    {
+      "name": "Alexey Grigorev",
+      "image_url": "../../../examples/dtc/assets/alexeygrigorev.jpg"
+    }
+  ],
+  "series": "DataTalks.Club · S25 E9"
+}

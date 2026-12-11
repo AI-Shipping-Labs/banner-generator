@@ -94,6 +94,45 @@ More examples: `examples/dtc/dtc-event-speaker-two-speakers-luma.json`,
 `examples/dtc/dtc-event-speaker-no-speakers-luma.json`, and the sponsored
 `examples/dtc/dtc-event-speaker-sponsor-luma.json` / `-sponsor-og.json`.
 
+### DataTalks.Club podcast episode covers (`dtc-podcast-episode`)
+
+`dtc-podcast-episode` is the cover of a published DataTalks.Club podcast episode: the
+same Quicksand type, ink outlines and offset shadows as `dtc-event-speaker`, in its
+podcast palette (cream paper, a pale-gold shape, a gold PODCAST pill), with the guest
+portrait(s), the names, a season and episode line and the title. An episode is
+listened to on any day, so the template has no date and no time slot: a
+`date_label` or `time_label` in the spec reaches nothing, and no finished episode
+picture can carry a recording day. A live recording session is a dated event, and
+keeps using `dtc-event-speaker`.
+
+The drawing is laid out on a stage that is scaled to the whole canvas, so every size
+is drawn at its own size and nothing is stretched:
+
+- square, any size: `luma` (1000 x 1000), the card, and 1400 x 1400, the cover for
+  the podcast platforms. Spotify asks for 1400 x 1400 to 3000 x 3000; 1400 is the
+  size that keeps the site's portraits from being enlarged more than they need to be.
+- landscape, laid out 720 design pixels high: `youtube` (1280 x 720) and `og`
+  (1200 x 630).
+
+```bash
+uv run banner-generator render examples/dtc/dtc-podcast-episode-spotify.json
+uv run banner-generator render examples/dtc/dtc-podcast-episode-youtube.json
+```
+
+Spec fields:
+
+| Field | Meaning |
+|---|---|
+| `title` | The episode's title. A hyphenated word ("Ad-Hoc") never breaks after its hyphen. The whole title stays when it fits at a large size; otherwise `headline` is used |
+| `headline` | Optional shorter title, used only when the whole title does not fit |
+| `speakers` | The guests: a list of `{"name", "image_url", "crop"}`. Up to four portraits are shown; three or fewer guests are named, four or more read "N speakers". A guest without a portrait shows their initials; an episode with no guests shows a disc reading "DTC" |
+| `series` | Optional line under the names, e.g. `DataTalks.Club · S26 E2`, kept on one line |
+
+The output is an opaque RGB PNG, as the podcast platforms take it. More examples:
+`examples/dtc/dtc-podcast-episode-card.json`,
+`examples/dtc/dtc-podcast-episode-two-guests-spotify.json` and
+`examples/dtc/dtc-podcast-episode-og.json`.
+
 ### DataTalks.Club article previews (`dtc-article`)
 
 `dtc-article` is the blog article preview, in the same Quicksand type, ink outlines
