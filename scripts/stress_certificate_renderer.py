@@ -1,7 +1,6 @@
 """Measure sequential certificate renders inside a dedicated Linux cgroup.
 
 Run in the Lambda image with --entrypoint python, a 2048 MiB memory limit.
-Keep Tini as PID 1 (or use Docker's --init option) to exercise child reaping.
 Mount the example JSON into the container and pass its path as the argument.
 """
 
