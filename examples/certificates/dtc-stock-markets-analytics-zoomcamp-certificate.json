@@ -1,5 +1,5 @@
 {
-  "template": "dtc-zoomcamp-certificate",
+  "template": "dtc-zoomcamp-certificate-sma",
   "size": "zoomcamp-certificate",
   "format": "pdf",
   "output": "output/certificates/dtc-stock-markets-analytics-zoomcamp-certificate.pdf",
