@@ -205,16 +205,17 @@ def handler(event: dict[str, Any], context: object | None = None) -> dict[str, A
 
     payload = _event_payload(event)
     if "html" in payload:
-        try:
-            output, format_name = render_inline_html(payload)
-        except ValueError as error:
-            return _response(400, {"ok": False, "error": str(error)})
-        return {
-            "statusCode": 200,
-            "isBase64Encoded": True,
-            "headers": {"Content-Type": _content_type(output, format_name)},
-            "body": base64.b64encode(output.read_bytes()).decode("ascii"),
-        }
+        with tempfile.TemporaryDirectory() as output_dir:
+            try:
+                output, format_name = render_inline_html(payload, Path(output_dir))
+            except ValueError as error:
+                return _response(400, {"ok": False, "error": str(error)})
+            return {
+                "statusCode": 200,
+                "isBase64Encoded": True,
+                "headers": {"Content-Type": _content_type(output, format_name)},
+                "body": base64.b64encode(output.read_bytes()).decode("ascii"),
+            }
     spec = spec_from_event(payload)
     template_dir = _template_dir_from_s3()
     output = render(spec, template_dir=template_dir) if template_dir else render(spec)

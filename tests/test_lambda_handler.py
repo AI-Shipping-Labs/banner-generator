@@ -155,7 +155,7 @@ def test_inline_html_is_rendered_with_the_secure_renderer(monkeypatch, tmp_path:
     seen = {}
 
     def fake_render_document(html, job, output):
-        seen.update(html=html, job=job)
+        seen.update(html=html, job=job, output=output)
         output.write_bytes(b"%PDF-fake")
         return output
 
@@ -175,6 +175,7 @@ def test_inline_html_is_rendered_with_the_secure_renderer(monkeypatch, tmp_path:
     assert seen["html"] == "<html><body>tree</body></html>"
     assert seen["job"].pdf["landscape"] is True
     assert seen["job"].viewport == {"width": 842, "height": 595}
+    assert not seen["output"].parent.exists()
 
 
 def test_inline_html_rejects_unbounded_scale(monkeypatch):

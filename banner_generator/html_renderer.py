@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from banner_generator.browser import chromium_page
+
 FORMATS = {"pdf", "png", "jpeg"}
 PAGE_FORMATS = {"A4", "Letter"}
 
@@ -94,29 +96,15 @@ class RenderJob:
 
 def render_document(html: str, job: RenderJob, output: Path) -> Path:
     """Render untrusted self-contained HTML with secure defaults."""
-    from playwright.sync_api import sync_playwright
-
     output.parent.mkdir(parents=True, exist_ok=True)
     viewport = {key: int(job.viewport[key]) for key in ("width", "height")}
 
-    with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(
-            args=[
-                "--disable-dev-shm-usage",
-                "--disable-gpu",
-                "--disable-javascript",
-                "--no-sandbox",
-                "--single-process",
-            ]
-        )
-        context = browser.new_context(
-            java_script_enabled=False,
-            viewport=viewport,
-            # A 2x factor turns a 600 x 315 CSS layout into a 1200 x 630 PNG,
-            # so a page laid out at its website size keeps its proportions.
-            device_scale_factor=float(job.image.get("device_scale_factor", 1)),
-        )
-        page = context.new_page()
+    with chromium_page(
+        disable_javascript=True,
+        java_script_enabled=False,
+        viewport=viewport,
+        device_scale_factor=float(job.image.get("device_scale_factor", 1)),
+    ) as page:
         # Self-contained data URLs are allowed; network and file URLs are not.
         page.route(
             "**/*",
@@ -167,6 +155,5 @@ def render_document(html: str, job: RenderJob, output: Path) -> Path:
             if job.format == "jpeg":
                 screenshot["quality"] = int(job.image.get("quality", 80))
             page.screenshot(**screenshot)
-        browser.close()
 
     return output

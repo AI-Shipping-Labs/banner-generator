@@ -2,12 +2,18 @@ from __future__ import annotations
 
 import html
 import json
+import logging
 import re
+import shutil
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from string import Template
 from typing import Any
+
+from banner_generator.browser import chromium_page
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_SIZE = "og"
 SIZES = {
@@ -218,8 +224,6 @@ def render(
     template_dir: Path | None = None,
     html_output: Path | None = None,
 ) -> Path:
-    from playwright.sync_api import sync_playwright
-
     width, height = spec.viewport
     template_path = resolve_template(spec.template, template_dir=template_dir)
     html_text = render_html(template_path, spec.data or {}, width, height)
@@ -236,16 +240,9 @@ def render(
         tmp_path = Path(tmp_file.name)
 
     try:
-        with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(
-                args=[
-                    "--disable-dev-shm-usage",
-                    "--disable-gpu",
-                    "--no-sandbox",
-                    "--single-process",
-                ]
-            )
-            page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
+        with chromium_page(
+            viewport={"width": width, "height": height}, device_scale_factor=1
+        ) as page:
             page.goto(tmp_path.as_uri())
             wait_until_ready(page)
             format_name = output_format(spec)
@@ -267,7 +264,11 @@ def render(
                 if format_name == "jpeg" and spec.quality:
                     screenshot_args["quality"] = spec.quality
                 page.screenshot(**screenshot_args)
-            browser.close()
+    except Exception:
+        free_mib = shutil.disk_usage(tmp_path.parent).free // (1024 * 1024)
+        # Keep the filesystem reading alongside Chromium errors in the Lambda logs.
+        logger.warning("Free render temporary space after Chromium cleanup: %d MiB", free_mib)
+        raise
     finally:
         tmp_path.unlink(missing_ok=True)
 
