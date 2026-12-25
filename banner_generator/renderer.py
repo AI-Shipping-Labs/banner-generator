@@ -88,7 +88,39 @@ def _image_source(data: dict[str, Any]) -> str:
     return f"data:image/png;base64,{encoded}"
 
 
+# Data a template must be given by the caller. The Zoomcamp certificate once had its
+# instructor's signature baked in, and 52 certificates of another instructor's course went
+# out with it (24 Dec 2026), so these fields never fall back to a default.
+REQUIRED_DATA = {
+    "dtc-cohort-certificate": (
+        "name",
+        "course_name",
+        "dates",
+        "certificate_id",
+        "certificate_url",
+        "qr",
+        "instructor_name",
+        "instructor_title",
+        "signature",
+    ),
+}
+
+
+class MissingTemplateData(ValueError):
+    """The caller left out data the template refuses to guess."""
+
+
+def check_required_data(template_path: Path, data: dict[str, Any]) -> None:
+    template = template_path.parent.name
+    missing = [
+        key for key in REQUIRED_DATA.get(template, ()) if not str(data.get(key) or "").strip()
+    ]
+    if missing:
+        raise MissingTemplateData(f"{template} requires: {', '.join(missing)}")
+
+
 def render_html(template_path: Path, data: dict[str, Any], width: int, height: int) -> str:
+    check_required_data(template_path, data)
     template = Template(template_path.read_text())
     # Lists and objects (e.g. the dtc-event-speaker ``speakers``) reach the
     # template as JSON, so template scripts can read them from an escaped

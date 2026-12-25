@@ -215,3 +215,20 @@ def test_inline_html_renders_a_real_png_at_device_scale(tmp_path: Path):
     assert format_name == "png"
     assert data.startswith(b"\x89PNG")
     assert int.from_bytes(data[16:20], "big") == 600
+
+
+def test_certificate_without_an_instructor_is_a_400_not_a_default(monkeypatch):
+    monkeypatch.delenv("BANNER_GENERATOR_AUTH_TOKEN", raising=False)
+    monkeypatch.delenv("BANNER_GENERATOR_TEMPLATE_BUCKET", raising=False)
+
+    response = lambda_handler.handler(
+        {
+            "template": "dtc-cohort-certificate",
+            "size": "zoomcamp-certificate",
+            "format": "pdf",
+            "data": {"name": "Ada Lovelace", "course_name": "ML Zoomcamp"},
+        }
+    )
+
+    assert response["statusCode"] == 400
+    assert "signature" in response["body"]

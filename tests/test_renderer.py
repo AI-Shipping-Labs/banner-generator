@@ -5,6 +5,7 @@ import pytest
 
 from banner_generator.renderer import (
     SIZES,
+    MissingTemplateData,
     RenderSpec,
     load_spec,
     output_format,
@@ -104,6 +105,36 @@ def test_zoomcamp_certificate_uses_the_source_canvas_and_lead_signature():
     assert 'url("assets/main-deco.svg")' in css
     assert (template.parent / "assets/background.png").is_file()
     assert (template.parent / "assets/main-deco.svg").is_file()
+
+
+def test_cohort_certificate_prints_only_the_instructor_it_is_given():
+    spec = load_spec(
+        Path(__file__).parents[1] / "examples/certificates/dtc-cohort-certificate.json"
+    )
+    template = resolve_template(spec.template)
+    data = {
+        **(spec.data or {}),
+        "instructor_name": "Sam Rivera",
+        "instructor_title": "Instructor",
+        "signature": "data:image/png;base64,AAAA",
+    }
+    html = render_html(template, data, *spec.viewport)
+    assert 'src="data:image/png;base64,AAAA"' in html
+    assert "Sam Rivera signature" in html
+    assert "<p>Instructor</p>" in html
+    assert "alexey" not in html.lower()
+    assert "ivan" not in html.lower()
+    assert "${" not in html
+
+
+@pytest.mark.parametrize("field", ["instructor_name", "instructor_title", "signature", "name"])
+def test_cohort_certificate_refuses_to_render_without_its_data(field):
+    spec = load_spec(
+        Path(__file__).parents[1] / "examples/certificates/dtc-cohort-certificate.json"
+    )
+    template = resolve_template(spec.template)
+    with pytest.raises(MissingTemplateData, match=field):
+        render_html(template, {**(spec.data or {}), field: " "}, *spec.viewport)
 
 
 def test_ai_buildcamp_certificate_is_resolvable_and_uses_buildcamp_copy():

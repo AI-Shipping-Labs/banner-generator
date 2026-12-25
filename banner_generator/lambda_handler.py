@@ -10,7 +10,13 @@ from pathlib import Path
 from typing import Any
 
 from banner_generator.html_renderer import RenderJob, S3Object, render_document
-from banner_generator.renderer import DEFAULT_SIZE, RenderSpec, output_format, render
+from banner_generator.renderer import (
+    DEFAULT_SIZE,
+    MissingTemplateData,
+    RenderSpec,
+    output_format,
+    render,
+)
 
 _TEMPLATE_CACHE_SIGNATURE: str | None = None
 _TEMPLATE_CACHE_DIR = Path(tempfile.gettempdir()) / "banner-generator-templates"
@@ -218,7 +224,10 @@ def handler(event: dict[str, Any], context: object | None = None) -> dict[str, A
             }
     spec = spec_from_event(payload)
     template_dir = _template_dir_from_s3()
-    output = render(spec, template_dir=template_dir) if template_dir else render(spec)
+    try:
+        output = render(spec, template_dir=template_dir) if template_dir else render(spec)
+    except MissingTemplateData as error:
+        return _response(400, {"ok": False, "error": str(error)})
     format_name = output_format(spec)
     content_type = _content_type(output, format_name)
 

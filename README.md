@@ -212,6 +212,10 @@ The DataTalks.Club Zoomcamp certificate uses the same fields with the
 instructor signature, including Data Engineering and MLOps Zoomcamp, rather than
 including every historical course contributor.
 
+`dtc-cohort-certificate` is the template the DataTalks.Club website issues from. It has no
+built-in instructor: `instructor_name`, `instructor_title` and `signature` (a data URI) come from
+the caller, and the Lambda answers 400 when one is missing.
+
 Supported built-in sizes:
 
 | Size | Dimensions |
