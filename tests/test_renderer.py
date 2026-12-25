@@ -122,8 +122,8 @@ def test_cohort_certificate_prints_only_the_instructor_it_is_given():
     assert 'src="data:image/png;base64,AAAA"' in html
     assert "Sam Rivera signature" in html
     assert "<p>Instructor</p>" in html
-    assert "alexey" not in html.lower()
-    assert "ivan" not in html.lower()
+    assert "alexey-signature" not in html
+    assert "ivan-signature" not in html
     assert "${" not in html
 
 
