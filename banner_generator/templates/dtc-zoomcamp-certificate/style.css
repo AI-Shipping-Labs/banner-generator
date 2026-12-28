@@ -1,13 +1,28 @@
 body {
-  /* Repeat a small SVG tile beneath the blue and white corner artwork. */
-  background-color: #fafafa;
-  background-image: url("data:image/svg+xml,\
-<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' fill='%23ededed'>\
-  <rect x='10' y='10' width='40' height='40' rx='11' fill='none' stroke='%23f1f1f1' stroke-width='11' stroke-linecap='round' stroke-dasharray='1 16.8'/>\
-  <circle cx='22' cy='22' r='5'/>\
-  <circle cx='38' cy='22' r='5'/>\
-  <circle cx='22' cy='38' r='5'/>\
-  <circle cx='38' cy='38' r='5'/>\
+  /* Overlap three halftone screens. Use different tiles (9 by 3
+     and 22 by 7 dot spacings) to avoid visible repetition and seams. */
+  background-position: 0 0, 0 0, -7.5px 2px;
+  background-image:
+    url("data:image/svg+xml,\
+<svg xmlns='http://www.w3.org/2000/svg' width='179' height='179'>\
+  <pattern id='dots' patternUnits='userSpaceOnUse' width='18.86826' height='18.86826' patternTransform='rotate(18.43495) translate(9.19 5.29)'>\
+    <circle cx='9.41' cy='9.41' r='6.4' fill-opacity='0.042'/>\
+  </pattern>\
+  <rect width='100%25' height='100%25' fill='url(%23dots)'/>\
+</svg>"),
+    url("data:image/svg+xml,\
+<svg xmlns='http://www.w3.org/2000/svg' width='434' height='434'>\
+  <pattern id='dots' patternUnits='userSpaceOnUse' width='18.79863' height='18.79863' patternTransform='rotate(-17.65012) translate(2.14 2.09)'>\
+    <circle cx='9.41' cy='9.41' r='5.9' fill-opacity='0.027'/>\
+  </pattern>\
+  <rect width='100%25' height='100%25' fill='url(%23dots)'/>\
+</svg>"),
+    url("data:image/svg+xml,\
+<svg xmlns='http://www.w3.org/2000/svg' width='94' height='94'>\
+  <pattern id='dots' patternUnits='userSpaceOnUse' width='18.8' height='18.8'>\
+    <circle cx='9.4' cy='9.4' r='6.1' fill-opacity='0.034'/>\
+  </pattern>\
+  <rect width='100%25' height='100%25' fill='url(%23dots)'/>\
 </svg>");
   margin: 0;
 }
