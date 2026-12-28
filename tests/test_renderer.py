@@ -101,9 +101,9 @@ def test_zoomcamp_certificate_uses_the_source_canvas_and_lead_signature():
     assert "signature-victoria" not in html
 
     css = template.with_name("style.css").read_text()
-    assert 'url("assets/background.png")' in css
+    assert "data:image/svg+xml" in css
     assert 'url("assets/main-deco.svg")' in css
-    assert (template.parent / "assets/background.png").is_file()
+    assert "background.png" not in css
     assert (template.parent / "assets/main-deco.svg").is_file()
 
 

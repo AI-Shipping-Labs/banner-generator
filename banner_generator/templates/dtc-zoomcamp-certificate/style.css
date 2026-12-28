@@ -1,5 +1,14 @@
 body {
-  background-image: url("assets/background.png");
+  /* Repeat a small SVG tile beneath the blue and white corner artwork. */
+  background-color: #fafafa;
+  background-image: url("data:image/svg+xml,\
+<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' fill='%23ededed'>\
+  <rect x='10' y='10' width='40' height='40' rx='11' fill='none' stroke='%23f1f1f1' stroke-width='11' stroke-linecap='round' stroke-dasharray='1 16.8'/>\
+  <circle cx='22' cy='22' r='5'/>\
+  <circle cx='38' cy='22' r='5'/>\
+  <circle cx='22' cy='38' r='5'/>\
+  <circle cx='38' cy='38' r='5'/>\
+</svg>");
   margin: 0;
 }
 
